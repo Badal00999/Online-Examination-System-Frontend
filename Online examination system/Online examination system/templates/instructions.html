@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Instructions</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <style>
+        .instr-container {
+            max-width: 800px;
+            margin: 4rem auto;
+            background: var(--glass-bg);
+            padding: 3rem;
+            border-radius: var(--radius-lg);
+            border: 1px solid var(--glass-border);
+        }
+
+        .instr-list {
+            margin: 2rem 0;
+            padding-left: 1.5rem;
+            color: #cbd5e1;
+            line-height: 1.8;
+        }
+
+        .instr-list li {
+            margin-bottom: 0.5rem;
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="welcome" style="padding: 1rem 3rem;">
+            <h1>Exam Instructions</h1>
+            <p>Please read carefully before proceeding.</p>
+        </div>
+    </header>
+
+    <main class="fade-in" style="padding: 0 2rem;">
+        <div class="instr-container">
+            <h2 style="margin-bottom: 2rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 1rem;">{{
+                exam.Title }}</h2>
+
+            <div style="display: flex; gap: 2rem; margin-bottom: 2rem;">
+                <div class="admin-card" style="flex:1; padding: 1.5rem;">
+                    <div class="stat-label">Duration</div>
+                    <div class="stat-val" style="font-size: 2rem;">{{ exam.Duration }} Min</div>
+                </div>
+                <div class="admin-card" style="flex:1; padding: 1.5rem;">
+                    <div class="stat-label">Questions</div>
+                    <div class="stat-val" style="font-size: 2rem;">{{ exam.TotalQuestions }}</div>
+                </div>
+            </div>
+
+            <h3>Guidelines:</h3>
+            <ul class="instr-list">
+                <li>Ensure you have a stable internet connection.</li>
+                <li>Do not refresh the page during the exam.</li>
+                <li>Answer all questions. There is no negative marking.</li>
+                <li>The timer will start immediately after you click "Start Test".</li>
+                <li>The exam will auto-submit when the timer expires.</li>
+            </ul>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 3rem;">
+                <a href="{{ url_for('dashboard') }}" class="btn-launch"
+                    style="background: transparent; border: 1px solid var(--text-dim); width: auto;">Cancel</a>
+                <a href="{{ url_for('start_exam', exam_id=exam._id) }}" class="btn-launch"
+                    style="width: auto; padding: 1rem 3rem;">Start Test</a>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

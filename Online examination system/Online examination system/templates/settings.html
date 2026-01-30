@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <aside class="sidebar">
+        <div class="brand"><span>⚡</span> ExamCore</div>
+        <nav class="nav-menu">
+            <a href="{{ url_for('dashboard') }}" class="nav-item"><span>🏠</span> Dashboard</a>
+            <a href="#" class="nav-item active"><span>⚙️</span> Settings</a>
+            <a href="{{ url_for('logout') }}" class="nav-item danger"><span>🚪</span> Sign Out</a>
+        </nav>
+    </aside>
+
+    <main class="main-content fade-in">
+        <header>
+            <div class="welcome">
+                <h1>Settings</h1>
+                <p>Manage your account preferences.</p>
+            </div>
+        </header>
+
+        <section style="max-width: 600px;">
+            <div class="glass-card" style="margin-bottom: 2rem;">
+                <h3 class="exam-title" style="margin-bottom: 1.5rem;">Profile Settings</h3>
+                <form>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label class="auth-label" style="color: var(--text-light);">Full Name</label>
+                        <input type="text" class="auth-input" value="{{ user_name }}"
+                            style="background: var(--glass-bg); color: var(--text-light); border-color: var(--glass-border);"
+                            readonly>
+                    </div>
+                    <div style="margin-bottom: 1.5rem;">
+                        <label class="auth-label" style="color: var(--text-light);">Email (Read Only)</label>
+                        <input type="email" class="auth-input" value="student@gmail.com"
+                            style="background: var(--glass-bg); color: var(--text-light); border-color: var(--glass-border);"
+                            readonly>
+                    </div>
+                    <button type="button" class="btn-launch" style="width: auto;">Update Profile</button>
+                </form>
+            </div>
+
+            <div class="glass-card">
+                <h3 class="exam-title" style="margin-bottom: 1.5rem;">App Preferences</h3>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <span>Dark Mode</span>
+                    <div id="theme-toggle" onclick="toggleTheme()"
+                        style="width: 40px; height: 20px; background: var(--primary); border-radius: 20px; position: relative; cursor: pointer;">
+                        <div id="toggle-circle"
+                            style="width: 16px; height: 16px; background: white; border-radius: 50%; position: absolute; right: 2px; top: 2px; transition: 0.3s;">
+                        </div>
+                    </div>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                    <span>Email Notifications</span>
+                    <div style="width: 40px; height: 20px; background: gray; border-radius: 20px; position: relative;">
+                        <div
+                            style="width: 16px; height: 16px; background: white; border-radius: 50%; position: absolute; left: 2px; top: 2px;">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Check saved theme on load
+        if (localStorage.getItem('theme') === 'light') {
+            document.body.classList.add('light-mode');
+            updateToggleUI(true);
+        }
+
+        function toggleTheme() {
+            document.body.classList.toggle('light-mode');
+            const isLight = document.body.classList.contains('light-mode');
+            localStorage.setItem('theme', isLight ? 'light' : 'dark');
+            updateToggleUI(isLight);
+        }
+
+        function updateToggleUI(isLight) {
+            const circle = document.getElementById('toggle-circle');
+            const toggle = document.getElementById('theme-toggle');
+            if (isLight) {
+                circle.style.left = '2px';
+                circle.style.right = 'auto';
+                toggle.style.background = '#94a3b8'; // Grey for off (light mode relative to dark toggle)
+            } else {
+                circle.style.right = '2px';
+                circle.style.left = 'auto';
+                toggle.style.background = 'var(--primary)';
+            }
+        }
+    </script>
+</body>
+
+</html>

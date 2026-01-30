@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamCore Premium - Student Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+</head>
+
+<body>
+
+    <aside class="sidebar">
+        <div class="brand"><span>⚡</span> ExamCore</div>
+        <nav class="nav-menu">
+            <a href="#" class="nav-item active"><span>🏠</span> Dashboard</a>
+            <a href="{{ url_for('settings') }}" class="nav-item"><span>⚙️</span> Settings</a>
+            <a href="{{ url_for('logout') }}" class="nav-item danger"><span>🚪</span> Sign Out</a>
+        </nav>
+    </aside>
+
+    <main class="main-content fade-in">
+        <header>
+            <div class="welcome">
+                <h1>Welcome, {{ user_name }}!</h1>
+                <p>Track your progress and launch your next success.</p>
+            </div>
+            <div class="user-profile">
+                <div style="text-align: right;">
+                    <div style="font-weight: 600;">{{ user_name }}</div>
+                    <div style="font-size: 0.85rem; color: var(--text-dim);">Student Account</div>
+                </div>
+                <!-- Initial avatar -->
+                <div class="avatar">{{ user_name[:2].upper() }}</div>
+            </div>
+        </header>
+
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div
+            style="padding: 15px; margin-bottom: 20px; border-radius: 12px;
+                          background: {{ '#fee2e2' if category == 'danger' else '#FEF3C7' if category == 'warning' else '#dcfce7' }}; 
+                          color: {{ '#b91c1c' if category == 'danger' else '#92400E' if category == 'warning' else '#15803d' }};">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        <section>
+            <h2 class="section-title">Available Examinations</h2>
+            <div class="card-grid">
+                {% if exams %}
+                {% for exam in exams %}
+                <article class="glass-card">
+                    <div>
+                        <div class="exam-header">
+                            <h3 class="exam-title">{{ exam.Title }}</h3>
+                            {% if exam.completed %}
+                            <span class="status-badge status-completed">Completed</span>
+                            {% else %}
+                            <span class="status-badge"
+                                style="background: rgba(245, 158, 11, 0.15); color: #fbbf24;">Pending</span>
+                            {% endif %}
+                        </div>
+                        <div class="exam-meta">
+                            <div class="meta-item"><span>⏱️</span> {{ exam.Duration }} Mins</div>
+                            <div class="meta-item"><span>📝</span> {{ exam.TotalQuestions }} Questions</div>
+                        </div>
+                    </div>
+
+                    {% if not exam.completed %}
+                    <a href="{{ url_for('exam_instructions', exam_id=exam._id) }}" class="btn-launch">Launch Exam</a>
+                    {% else %}
+                    <button class="btn-launch"
+                        style="background: transparent; border: 1px solid var(--secondary); color: var(--secondary); cursor: default;">Done</button>
+                    {% endif %}
+                </article>
+                {% endfor %}
+                {% else %}
+                <p style="color: var(--text-dim);">No examinations available at the moment.</p>
+                {% endif %}
+            </div>
+        </section>
+    </main>
+</body>
+
+</html>

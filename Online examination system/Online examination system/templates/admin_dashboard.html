@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamCore Premium - Admin Console</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="{{ url_for('static', filename='theme.js') }}"></script>
+    <script>
+        function switchTab(tabId, btn) {
+            document.querySelectorAll('.tab-content').forEach(el => el.style.display = 'none');
+            document.getElementById(tabId).style.display = 'block';
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            btn.classList.add('active');
+        }
+    </script>
+</head>
+
+<body>
+
+    <div class="admin-container">
+        <!-- Sidebar -->
+        <aside class="admin-sidebar">
+            <div class="brand" style="margin-bottom: 3rem; font-size: 1.5rem;"><span>⚡</span> ExamCore</div>
+            <nav class="admin-nav">
+                <a href="#" class="admin-nav-item active"><span>📊</span> Dashboard</a>
+                <a href="#" class="admin-nav-item"><span>👥</span> Students</a>
+                <a href="#" class="admin-nav-item"><span>📝</span> Exams</a>
+                <a href="#" class="admin-nav-item"><span>📈</span> Analytics</a>
+                <a href="#" class="admin-nav-item"><span>⚙️</span> Settings</a>
+            </nav>
+            <div style="margin-top: auto;">
+                <a href="{{ url_for('logout') }}" class="admin-nav-item" style="color: #f87171;"><span>🚪</span> Log
+                    Out</a>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="admin-main fade-in">
+            <!-- Top Bar -->
+            <div class="top-bar">
+                <div class="search-bar">
+                    <span>🔍</span>
+                    <input type="text" class="search-input" placeholder="Search Dashboard...">
+                </div>
+
+                <div class="user-profile">
+                    <div style="text-align: right;">
+                        <div style="font-weight: 600; color: white;">{{ user_name }}</div>
+                        <div style="font-size: 0.8rem; color: #94a3b8;">Administrator</div>
+                    </div>
+                    <div class="avatar" style="background: #3b82f6;">AD</div>
+                </div>
+            </div>
+
+            <!-- Tab Content Containers -->
+            <div id="dashboard-view" class="view-section">
+                <!-- Stats Cards -->
+                <div class="admin-grid-cards">
+                    <!-- Card 1: Total Exams (Cyan) -->
+                    <div class="stat-card-premium card-cyan">
+                        <div>
+                            <div class="stat-icon">📝</div>
+                            <div class="stat-label" style="opacity: 0.9;">Total Exams</div>
+                            <div class="stat-value">{{ stats.total_exams }}</div>
+                        </div>
+                        <div class="stat-desc">
+                            <span>Active Modules</span>
+                            <span>+1 New</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 2: Registered Students (Purple) -->
+                    <div class="stat-card-premium card-purple">
+                        <div>
+                            <div class="stat-icon">👥</div>
+                            <div class="stat-label" style="opacity: 0.9;">Total Students</div>
+                            <div class="stat-value">{{ stats.total_users }}</div>
+                        </div>
+                        <div class="stat-desc">
+                            <span>Registered Users</span>
+                            <span>+5% Growth</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 3: Tests Taken (Orange) -->
+                    <div class="stat-card-premium card-orange">
+                        <div>
+                            <div class="stat-icon">🚀</div>
+                            <div class="stat-label" style="opacity: 0.9;">Tests Taken</div>
+                            <div class="stat-value">{{ stats.total_results }}</div>
+                        </div>
+                        <div class="stat-desc">
+                            <span>Completed Sessions</span>
+                            <span>High Engagement</span>
+                        </div>
+                    </div>
+
+                    <!-- Card 4: Pass Rate (Pink) -->
+                    <div class="stat-card-premium card-pink">
+                        <div>
+                            <div class="stat-icon">🎯</div>
+                            <div class="stat-label" style="opacity: 0.9;">Pass Rate</div>
+                            <div class="stat-value">78%</div>
+                        </div>
+                        <div class="stat-desc">
+                            <span>Performance</span>
+                            <span>+12% Trend</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity Table -->
+                <div class="premium-table-container">
+                    <h3 style="color: white; margin-bottom: 20px; font-size: 1.2rem;">Recent Student Activity</h3>
+                    <table class="premium-table">
+                        <thead>
+                            <tr>
+                                <th>Student</th>
+                                <th>Exam</th>
+                                <th>Score</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% if students %}
+                            {% for student in students[:5] %}
+                            {% if student.exam_results %}
+                            {% for res in student.exam_results[:1] %}
+                            <tr>
+                                <td>{{ student.Name }}</td>
+                                <td>{{ res.exam_title }}</td>
+                                <td>{{ res.score }}/{{ res.total_questions }}</td>
+                                <td>
+                                    {% if res.status == 'Pass' %}
+                                    <span class="badge badge-success">Pass</span>
+                                    {% else %}
+                                    <span class="badge badge-danger">{{ res.status }}</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            {% endif %}
+                            {% endfor %}
+                            {% else %}
+                            <tr>
+                                <td colspan="4" style="text-align:center; color: #94a3b8;">No recent activity</td>
+                            </tr>
+                            {% endif %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Students View -->
+            <div id="students-view" class="view-section" style="display:none;">
+                <div class="premium-table-container">
+                    <h3 style="color: white; margin-bottom: 20px; font-size: 1.2rem;">Detailed Student List</h3>
+                    <div id="students-table-container">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Student Detail View (New) -->
+            <div id="student-detail-view" class="view-section" style="display:none;">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <div style="display:flex; gap:15px; align-items:center;">
+                        <button onclick="showView('students-view')" class="btn-launch"
+                            style="width:auto; padding:5px 15px; background:rgba(255,255,255,0.1);">← Back</button>
+                        <h3 id="student-detail-name" style="color: white; font-size: 1.5rem; margin:0;">Student Name
+                        </h3>
+                    </div>
+                    <button id="export-student-btn" class="btn-launch"
+                        style="width:auto; background:var(--secondary);">Download Report</button>
+                </div>
+
+                <div class="premium-table-container">
+                    <h4 style="color:#94a3b8; margin-bottom:15px;">Exam History</h4>
+                    <div id="student-history-container">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Exams View -->
+            <div id="exams-view" class="view-section" style="display:none;">
+                <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+                    <h3 style="color: white; font-size: 1.2rem;">Exam Management</h3>
+                    <button class="btn-launch" onclick="openAddExamModal()" style="width:auto;">+ Add New Exam</button>
+                </div>
+                <div class="premium-table-container">
+                    <div id="exams-table-container">Loading...</div>
+                </div>
+            </div>
+
+            <!-- Analytics View -->
+            <div id="analytics-view" class="view-section" style="display:none;">
+                <h3 style="color: white; margin-bottom: 20px;">Performance Analytics</h3>
+                <div class="admin-grid-cards">
+                    <!-- Analytics placeholders loaded via JS -->
+                </div>
+            </div>
+
+            <!-- Settings View (New) -->
+            <div id="settings-view" class="view-section" style="display:none;">
+                <div style="max-width:600px; margin:0 auto;">
+                    <h3 style="color: white; margin-bottom: 20px;">Admin Settings</h3>
+                    <div class="glass-card" style="background:var(--glass-bg);">
+                        <form id="admin-settings-form">
+                            <label class="auth-label" style="color:#94a3b8;">Admin Name</label>
+                            <input type="text" id="admin-name" value="{{ user_name }}" class="auth-input"
+                                style="background:#0f172a; color:white; border-color:var(--glass-border);">
+
+                            <label class="auth-label" style="color:#94a3b8;">Email Address</label>
+                            <input type="email" id="admin-email" value="harsh@examcore.com" class="auth-input"
+                                style="background:#0f172a; color:white; border-color:var(--glass-border);">
+
+                            <hr style="border-color:var(--glass-border); margin:1.5rem 0;">
+
+                            <label class="auth-label" style="color:#94a3b8;">New Password (Leave blank to keep
+                                current)</label>
+                            <input type="password" id="admin-password" class="auth-input"
+                                style="background:#0f172a; color:white; border-color:var(--glass-border);">
+
+                            <button type="submit" class="btn-launch">Save Changes</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions Panel (Always visible in dashboard, hidden elsewhere via CSS if needed) -->
+            <div id="quick-actions-panel" style="margin-top: 2rem;">
+                <h3 style="color: white; margin-bottom: 20px; font-size: 1.2rem;">Quick Actions</h3>
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn-launch" onclick="showView('exams-view'); openAddExamModal()"
+                        style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); width: auto;">+
+                        New Exam</button>
+                    <button class="btn-launch" onclick="showView('students-view')"
+                        style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); width: auto;">Manage
+                        Users</button>
+                    <a href="{{ url_for('export_report') }}" class="btn-launch"
+                        style="background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); width: auto; text-decoration:none; display:inline-flex; align-items:center; justify-content:center;">Export
+                        CSV</a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Add Exam Modal -->
+    <div id="add-exam-modal"
+        style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); z-index:1000; align-items:center; justify-content:center;">
+        <div class="glass-card"
+            style="width:600px; max-width:90%; height: 80vh; overflow-y: auto; border:1px solid var(--glass-border); background:#1e293b;">
+            <h3 class="exam-title" style="margin-bottom:1.5rem;">Create New Exam</h3>
+            <form id="new-exam-form">
+                <input type="text" id="exam-title" placeholder="Exam Title" class="auth-input"
+                    style="background:#0f172a; color:white; border-color:#334155; margin-bottom:1rem;" required>
+                <input type="number" id="exam-duration" placeholder="Duration (Minutes)" class="auth-input"
+                    style="background:#0f172a; color:white; border-color:#334155; margin-bottom:1rem;" required>
+
+                <hr style="border-color:#334155; margin:1rem 0;">
+
+                <div id="questions-container">
+                    <h4 style="color:#94a3b8; margin-bottom:1rem; font-size:0.9rem;">Questions</h4>
+                    <!-- Initial Question Block -->
+                    <div class="question-block"
+                        style="margin-bottom: 20px; padding: 15px; background: rgba(255,255,255,0.05); border-radius: 8px;">
+                        <h4 style="color:#94a3b8; margin-bottom:1rem; font-size:0.9rem;">Question 1</h4>
+                        <input type="text" class="auth-input q-text" placeholder="Question Text"
+                            style="background:#0f172a; color:white; border-color:#334155; margin-bottom:0.5rem;"
+                            required>
+                        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-bottom:10px;">
+                            <input type="text" class="auth-input q-opt1" placeholder="Option 1"
+                                style="background:#0f172a; color:white; border-color:#334155; margin:0;" required>
+                            <input type="text" class="auth-input q-opt2" placeholder="Option 2"
+                                style="background:#0f172a; color:white; border-color:#334155; margin:0;" required>
+                            <input type="text" class="auth-input q-opt3" placeholder="Option 3"
+                                style="background:#0f172a; color:white; border-color:#334155; margin:0;" required>
+                            <input type="text" class="auth-input q-opt4" placeholder="Option 4"
+                                style="background:#0f172a; color:white; border-color:#334155; margin:0;" required>
+                        </div>
+                        <input type="text" class="auth-input q-correct" placeholder="Correct Answer (Exact Text)"
+                            style="background:#0f172a; color:white; border-color:#334155; margin-bottom:0;" required>
+                    </div>
+                </div>
+
+                <button type="button" onclick="addQuestionField()" class="btn-launch"
+                    style="background: rgba(255,255,255,0.1); margin-bottom: 2rem; width: 100%;">+ Add Another
+                    Question</button>
+
+                <div style="display:flex; justify-content:flex-end; gap:10px;">
+                    <button type="button" onclick="closeModal()" class="btn-launch"
+                        style="background:transparent; border:1px solid #ef4444; color:#ef4444; width:auto;">Cancel</button>
+                    <button type="submit" class="btn-launch" style="width:auto;">Create Exam</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='admin.js') }}"></script>
+</body>
+
+</html>
